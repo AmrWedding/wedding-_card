@@ -13,7 +13,7 @@
 :root[data-theme="dark"]{--page:#1e1308;--card:#2c1d0f;--ink:#f5e6c8;--soft:#c9ad80;--gold:#d9a548;--gt:linear-gradient(180deg,#ffe29a,#d9a548)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:"Amiri","Noto Naskh Arabic",serif;line-height:1.9;overflow-x:hidden}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Aref Ruqaa","Amiri","Noto Naskh Arabic",serif;line-height:1.9;overflow-x:hidden}
 body.locked{overflow:hidden;height:100vh}
 
 /* ===== Envelope ===== */
@@ -112,8 +112,24 @@ h2{font:700 2rem "Aref Ruqaa",serif;margin:0 0 8px}
 .pin{animation:hop 1.8s ease-in-out infinite}
 .ring{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
 @keyframes hop{50%{transform:translateY(-7px)}}@keyframes ping{from{opacity:.7;transform:scale(.4)}to{opacity:0;transform:scale(2.4)}}
-.lk{display:block;width:100%;margin:8px 0 0;padding:9px 10px;border:1.5px solid var(--gold);border-radius:10px;background:transparent;color:var(--ink);font:.95rem monospace;text-align:left}
 .bye{margin:0;color:var(--soft);font-size:1.25rem;padding-bottom:26px}.hrt{color:var(--gold);font-size:1.3rem;margin:0 0 6px}
+
+/* ===== RSVP ===== */
+.rsvp{text-align:right}
+.rsvp h2{text-align:center}.rsvp .sub{text-align:center;margin-bottom:14px}
+.rsvp label,.rsvp .q{display:block;font-size:1.15rem;margin:14px 0 6px;color:var(--ink)}
+.rsvp input[type=text],.rsvp textarea,.rsvp select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:color-mix(in srgb,var(--card) 70%,#fff);border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:12px;padding:10px 12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rsvp input[type=text],:root:not([data-theme="light"]) .rsvp textarea,:root:not([data-theme="light"]) .rsvp select{background:color-mix(in srgb,var(--card) 80%,#000)}}
+:root[data-theme="dark"] .rsvp input[type=text],:root[data-theme="dark"] .rsvp textarea,:root[data-theme="dark"] .rsvp select{background:color-mix(in srgb,var(--card) 80%,#000)}
+.rsvp textarea{min-height:92px;resize:vertical}
+.rsvp input:focus-visible,.rsvp textarea:focus-visible,.rsvp select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:1.1rem;font-weight:700;color:var(--ink);background:transparent;border:1.5px solid var(--gold);border-radius:12px;padding:10px 6px;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--gold);color:#2a1608}
+.opt:focus-visible,.send:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.send{display:block;margin:20px auto 0;font:inherit;font-size:1.2rem;font-weight:700;color:#fff;background:#7d7a3c;border:0;border-radius:10px;padding:10px 40px;cursor:pointer}
+.err{color:#c9362d;font-size:1.05rem;margin:10px 0 0;text-align:center;min-height:1.4em}
+.thx{display:none;text-align:center;font-size:1.3rem;margin:14px 0 0;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.names>*,.lead,.dt,.hint,.rv{opacity:1;filter:none;transform:none}.ttl span{clip-path:none}.mote{display:none}.sp{opacity:1}}
 </style>
 </head>
@@ -177,11 +193,33 @@ h2{font:700 2rem "Aref Ruqaa",serif;margin:0 0 8px}
   </section>
 
   <section class="sec rv">
+    <div class="card rsvp">
+      <h2>تأكيد الحضور</h2>
+      <p class="sub">يسعدنا تأكيد حضوركم في أقرب وقت</p>
+      <label for="gname">الاسم</label>
+      <input type="text" id="gname" autocomplete="name" maxlength="60">
+      <span class="q" id="qa">هل ستشرفونا بالحضور؟</span>
+      <div class="opts" role="group" aria-labelledby="qa">
+        <button type="button" class="opt" id="yes" aria-pressed="false">نعم، بكل سرور</button>
+        <button type="button" class="opt" id="no" aria-pressed="false">أعتذر، لن أتمكن</button>
+      </div>
+      <div id="cntw">
+        <label for="gcnt">عدد الحضور</label>
+        <select id="gcnt"></select>
+      </div>
+      <label for="gnote">كلمة للعروسين (اختياري)</label>
+      <textarea id="gnote" maxlength="300"></textarea>
+      <p class="err" id="err" role="alert"></p>
+      <button type="button" class="send" id="send">إرسال</button>
+      <p class="thx" id="thx">شكرًا لك، تم تجهيز رسالة التأكيد على واتساب</p>
+    </div>
+  </section>
+
+  <section class="sec rv">
     <div class="card">
       <h2>مكان الحفل</h2>
       <p class="sub">يشرفنا حضوركم</p>
-      <a class="mapbox" id="mp" href="https://maps.app.goo.gl/3hMNBbJM6WowrdY67?g_st=ic" target="_blank" rel="noopener" aria-label="افتح موقع الحفل على الخريطة"><svg viewBox="0 0 320 210" aria-hidden="true"><rect width="320" height="210" fill="#eef0e4"/><path d="M0 150C70 130 120 175 190 150S290 120 320 135V210H0Z" fill="#bfd9e8"/><rect x="196" y="22" width="96" height="70" rx="12" fill="#cfe3bd"/><rect x="26" y="30" width="60" height="46" rx="10" fill="#d9e8c6"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M-10 100H330" stroke-width="12"/><path d="M160 -10V140" stroke-width="10"/><path d="M95 0L120 100L70 210" stroke-width="6"/><path d="M250 100L275 210" stroke-width="6"/><path d="M0 52H190" stroke-width="5"/><path d="M200 130H320" stroke-width="5"/></g><ellipse class="ring" cx="160" cy="104" rx="16" ry="6" fill="#c9362d"/><g transform="translate(160 104)"><g class="pin"><path d="M0 0L-12-22A14 14 0 1 1 12-22Z" fill="#c9362d"/><circle cy="-29" r="5.5" fill="#fff"/></g></g></svg><b>اضغط لفتح الموقع على الخريطة</b></a>
-      
+      <a class="mapbox" href="https://www.google.com/maps/search/?api=1&query=RPCQ%2BW5G%20%D9%82%D8%A7%D8%B9%D8%A9%20%D9%85%D9%85%D9%84%D9%83%D8%AA%D9%8A%2C%20Zebeidah%2C%20Itay%20El%20Barud%2C%20Beheira%20Governorate%205772403" target="_blank" rel="noopener" aria-label="افتح موقع الحفل على الخريطة"><svg viewBox="0 0 320 210" aria-hidden="true"><rect width="320" height="210" fill="#eef0e4"/><path d="M0 150C70 130 120 175 190 150S290 120 320 135V210H0Z" fill="#bfd9e8"/><rect x="196" y="22" width="96" height="70" rx="12" fill="#cfe3bd"/><rect x="26" y="30" width="60" height="46" rx="10" fill="#d9e8c6"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M-10 100H330" stroke-width="12"/><path d="M160 -10V140" stroke-width="10"/><path d="M95 0L120 100L70 210" stroke-width="6"/><path d="M250 100L275 210" stroke-width="6"/><path d="M0 52H190" stroke-width="5"/><path d="M200 130H320" stroke-width="5"/></g><ellipse class="ring" cx="160" cy="104" rx="16" ry="6" fill="#c9362d"/><g transform="translate(160 104)"><g class="pin"><path d="M0 0L-12-22A14 14 0 1 1 12-22Z" fill="#c9362d"/><circle cy="-29" r="5.5" fill="#fff"/></g></g></svg><b>اضغط لفتح الموقع على الخريطة</b></a>
     </div>
   </section>
 
@@ -215,8 +253,23 @@ h2{font:700 2rem "Aref Ruqaa",serif;margin:0 0 8px}
   var els=document.querySelectorAll('.rv');
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.25});els.forEach(function(e){io.observe(e)})}
   else els.forEach(function(e){e.classList.add('in')});
-  var mp=g('mp');mp.addEventListener('click',function(e){var u=mp.href,w=null;try{w=window.open(u,'_blank')}catch(x){}if(w){e.preventDefault();return}try{window.top.location.href=u;e.preventDefault()}catch(x){}});
-  
+
+  // RSVP via WhatsApp (put the number in international format, no + or leading 0, e.g. 201012345678)
+  var WA='201020835019';
+  var att=null,sel=g('gcnt');
+  for(i=1;i<=10;i++){var op=document.createElement('option');op.value=i;op.textContent=i.toLocaleString('ar-EG');sel.appendChild(op)}
+  function pick(v){att=v;g('yes').setAttribute('aria-pressed',v);g('no').setAttribute('aria-pressed',!v);g('cntw').style.display=v?'':'none';g('err').textContent=''}
+  g('yes').addEventListener('click',function(){pick(true)});
+  g('no').addEventListener('click',function(){pick(false)});
+  g('send').addEventListener('click',function(){
+    var n=g('gname').value.trim(),note=g('gnote').value.trim(),err=g('err');
+    if(!n){err.textContent='من فضلك اكتب اسمك';g('gname').focus();return}
+    if(att===null){err.textContent='من فضلك اختر هل ستحضر أم لا';return}
+    var t='السلام عليكم، أنا '+n+'\n'+(att?'إن شاء الله هاحضر زفاف عمرو وراندا يوم ٢٥ ديسمبر ٢٠٢٦، وعدد الحضور: '+Number(sel.value).toLocaleString('ar-EG'):'أعتذر، لن أتمكن من حضور زفاف عمرو وراندا. ألف مبروك');
+    if(note)t+='\n\n'+note;
+    var a=document.createElement('a');a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    g('thx').style.display='block';err.textContent='';
+  });
   var target=new Date(2026,11,25,20,0,0).getTime();
   function ar(n){return n.toLocaleString('ar-EG')}
   function tick(){var t=Math.max(0,Math.floor((target-Date.now())/1000));
